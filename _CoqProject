@@ -18,7 +18,10 @@ theories/equivalence/NatUtils.v
 theories/equivalence/StringUtils.v
 
 # Macros
-theories/macros/StringMacros.v
+theories/StringLangMacros/StringMacro.v
+theories/StringLangMacros/StringMacrosLang.v
+theories/StringLangMacros/NatToStringMacros/MacroTranslation.v
+theories/StringLangMacros/NatToStringMacros/MacroSimulation.v
 theories/equivalence/macros/NatToStringMacros.v
 theories/equivalence/macros/MacroTactics.v
 theories/equivalence/macros/IfMacroProperties.v
