@@ -1,4 +1,3 @@
-(** StringLang com chamadas atômicas a funções definidas por macros. *)
 From Stdlib Require Import List Nat.
 From Triq Require Export LanguagesCommon.
 From Triq.string_lang Require StringLang.
@@ -10,24 +9,40 @@ Definition state := StringLang.state.
 Definition empty := StringLang.empty.
 Definition snapshot := StringLang.snapshot.
 
-(** [MACRO m f args output] lê os argumentos no estado anterior ao passo
+(** [MACRO m args output] lê os argumentos no estado anterior ao passo
     e escreve somente a variável de saída. *)
 
 Inductive statement : Type :=
 | APPEND : nat -> variable -> statement
 | DEL : variable -> statement
 | IF_ENDS_GOTO : variable -> nat -> label -> statement
-| MACRO : macro -> (list string -> string) -> list variable -> variable -> statement.
-
+| MACRO : macro -> list variable -> variable -> statement.
+ 
 Inductive instruction : Type :=
 | Instr : option label -> statement -> instruction.
 
 Definition program := list instruction.
 
+(** Cada chamada fornece exatamente as entradas previstas pela macro.
+
+    Não será usado na prova de Nat -> StringMacrosLang mas pode ser útil depois *)
+
+
+Definition well_formed_statement (s : statement) : Prop :=
+  match s with
+  | MACRO m args _ => length args = n_input m
+  | _ => True
+  end.
+
+Definition well_formed_program (p : program) : Prop :=
+  Forall (fun i =>
+    match i with Instr _ s => well_formed_statement s end) p.
+
 
 (* map st args -> transforma lista de variáveis em lista de valores
    f -> obtenho a saída da função que a macro implementa 
    *)
+   
 Definition call_macro (f : list string -> string)
     (args : list variable) (output : variable) (st : state) : state :=
   StringLang.update st output (f (map st args)).
@@ -55,8 +70,9 @@ Definition next_step (p : program) (snap : snapshot) : snapshot :=
           if StringLang.ends_with (st v) c
           then StringLang.SNAP (get_labeled_instr p lbl) st
           else StringLang.SNAP (S pc) st
-      | Some (Instr _ (MACRO _ f args output)) =>
-          StringLang.SNAP (S pc) (call_macro f args output st)
+      | Some (Instr _ (MACRO m args output)) =>
+          StringLang.SNAP (S pc)
+            (call_macro (macro_function m) args output st)
       | None => StringLang.SNAP pc st
       end
   end.

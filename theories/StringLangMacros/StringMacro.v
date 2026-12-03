@@ -1,14 +1,8 @@
-(** Macros são programas de StringLang; suas propriedades ficam separadas. *)
+(** Uma macro contém um programa de StringLang e provas de seu contrato. *)
 From Stdlib Require Import List.
 From Triq Require Import LanguagesCommon StringUtils.
 From Triq.string_lang Require StringLang.
 Import ListNotations.
-
-(* Uma macro é um programa *)
-
-Definition macro : Type := StringLang.program.
-
-(* Poderia colocar as condições diretamente no tipo. Será que compensa? *)
 
 (** Saída em Z z_shift; entradas nas próximas n_input posições. *)
 Definition input_values (z_shift n_input : nat) (st : StringLang.state)
@@ -22,7 +16,7 @@ Definition precondition (z_shift n_input n_aux : nat)
     st (Z k) = [].
 
 (** Restrições estruturais da macro, independentes da função calculada. *)
-Definition macro_restrictions (p : macro)
+Definition macro_restrictions (p : StringLang.program)
     (z_shift l_shift n_input n_aux n_labels max_char : nat) : Prop :=
 
   (* Todas as variáveis que ocorrem na macro são Z (auxiliares) *)
@@ -48,7 +42,7 @@ Definition macro_restrictions (p : macro)
 
 (** O programa termina e produz [f] para toda entrada que satisfaz
     a condição inicial de sua área de trabalho. *)
-Definition implements (p : macro) (z_shift n_input n_aux : nat)
+Definition implements (p : StringLang.program) (z_shift n_input n_aux : nat)
     (f : list StringLang.string -> StringLang.string) : Prop :=
   forall initial_state,
     precondition z_shift n_input n_aux initial_state ->
@@ -56,3 +50,24 @@ Definition implements (p : macro) (z_shift n_input n_aux : nat)
       StringLang.compute_program p (StringLang.SNAP 0 initial_state) steps =
         StringLang.SNAP (length p) final_state /\
       final_state (Z z_shift) = f (input_values z_shift n_input initial_state).
+
+(** Uma [macro] é um programa isolado com área de trabalho delimitada.
+    [restrictions] garante que o corpo usa apenas suas variáveis e labels,
+    e que seus GOTOs são internos. [correct] garante que, para qualquer estado
+    com saída e auxiliares vazios, o programa termina e escreve na saída
+    [macro_function] aplicada aos valores iniciais das entradas. As auxiliares
+    não precisam estar vazias ao final da execução. *)
+
+Record macro : Type := {
+  body : StringLang.program;
+  z_shift : nat;
+  l_shift : nat;
+  n_input : nat;
+  n_aux : nat;
+  n_labels : nat;
+  max_char : nat;
+  macro_function : list StringLang.string -> StringLang.string;
+  restrictions : macro_restrictions body
+    z_shift l_shift n_input n_aux n_labels max_char;
+  correct : implements body z_shift n_input n_aux macro_function
+}.
