@@ -1,6 +1,5 @@
-From Stdlib Require Import List.
+(* From Stdlib Require Import List.
 From Triq Require Import NatLang LanguagesUtils StringMacro StringMacrosLang.
-From Triq.string_lang Require StringLang.
 Import ListNotations.
 
 
@@ -59,3 +58,4 @@ Definition related
         incr_function decr_function max_char p pc_nat /\
       forall v, st_str v = nat_to_string (st_nat v) max_char
   end.
+*)

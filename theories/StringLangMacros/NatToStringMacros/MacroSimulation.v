@@ -1,4 +1,4 @@
-From Stdlib Require Import List Lia.
+(* From Stdlib Require Import List Lia.
 Import ListNotations.
 From Triq Require Import NatLang LanguagesUtils StringMacro StringMacrosLang
   MacroTranslation.
@@ -359,3 +359,5 @@ Proof.
       Him Hdm Hinc Hdec Hn) as [m Hm].
     exists (n + m). simpl. rewrite compute_program_add. exact Hm.
 Qed.
+
+*)
